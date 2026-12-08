@@ -1,0 +1,26 @@
+id,guest_name,visit_date,amount_cents,status
+B100,Allison Hill,2026-06-07,12900,confirmed
+B101,Noah Rhodes,2026-07-06,17800,refunded
+B102,Angie Henderson,2026-06-23,109500,confirmed
+B103,Daniel Wagner,2026-06-08,8900,confirmed
+B104,Cristian Santos,2026-10-08,43800,confirmed
+B105,Connie Lawrence,2026-07-21,109500,confirmed
+B106,Abigail Shaffer,2026-09-23,43800,confirmed
+B107,Gina Moore,2026-12-12,10900,confirmed
+B108,Gabrielle Davis,2026-08-11,32700,confirmed
+B109,Ryan Munoz,2026-06-27,26700,confirmed
+B110,Monica Herrera,2026-08-31,12900,cancelled
+B111,Jamie Arnold,2026-06-12,47700,used
+B112,Lisa Hensley,2026-09-05,8900,used
+B113,Michele Williams,2026-11-08,65700,confirmed
+B114,Dylan Miller,2026-07-20,44500,confirmed
+B115,Brian Ramirez,2026-12-15,25800,confirmed
+B116,Holly Wood,2026-06-26,31800,confirmed
+B117,Derek Zuniga,2026-11-10,51600,confirmed
+B118,Lisa Jackson,2026-08-30,32700,refunded
+B119,Carla Gray,2026-11-27,26700,cancelled
+B120,Margaret Hawkins DDS,2026-10-15,21800,confirmed
+B121,Patty Perez,2026-09-06,51600,refunded
+B122,Ethan Adams,2026-07-27,64500,confirmed
+B123,Tommy Walter,2026-06-09,25800,confirmed
+B124,Matthew Foster,2026-06-17,32700,cancelled

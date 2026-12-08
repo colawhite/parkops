@@ -1,0 +1,22 @@
+{"id": "r01", "role": "staff", "question": "A guest's coaster was closed for the whole operating day. What can we offer?", "expect_docs": ["ride-closure-v2"], "forbid_docs": ["ride-closure-v1"], "kind": "paraphrase"}
+{"id": "r02", "role": "staff", "question": "Ride was down for 45 minutes and the guest is annoyed", "expect_docs": ["ride-closure-v2"], "forbid_docs": ["ride-closure-v1"], "kind": "paraphrase"}
+{"id": "r03", "role": "staff", "question": "The closure was on the refurbishment calendar two weeks ago but the guest wants money back", "expect_docs": ["ride-closure-v2"], "forbid_docs": [], "kind": "exact-term"}
+{"id": "r04", "role": "staff", "question": "Can I refund a ticket for a visit tomorrow?", "expect_docs": ["refunds-v3"], "forbid_docs": ["refunds-2023"], "kind": "superseded-trap"}
+{"id": "r05", "role": "staff", "question": "Guest left at noon because of the heat and wants half their money back", "expect_docs": ["refunds-v3"], "forbid_docs": ["refunds-2023"], "kind": "superseded-trap"}
+{"id": "r06", "role": "staff", "question": "What is the processing fee on a ticket refund?", "expect_docs": ["refunds-v3"], "forbid_docs": ["refunds-2023"], "kind": "exact-term"}
+{"id": "r07", "role": "staff", "question": "Do I need approval before I give a guest a credit?", "expect_docs": ["refunds-v3"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r08", "role": "staff", "question": "A storm closed the park early. What do we offer guests?", "expect_docs": ["weather-v1"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r09", "role": "staff", "question": "The lightning hold has lasted five hours. Is that a closure?", "expect_docs": ["weather-v1"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r10", "role": "staff", "question": "How long do we keep a found phone?", "expect_docs": ["lost-items-v2", "lost-items-guest-faq"], "forbid_docs": [], "kind": "conflict"}
+{"id": "r11", "role": "staff", "question": "Do we ship lost items for free?", "expect_docs": ["lost-items-v2", "lost-items-guest-faq"], "forbid_docs": [], "kind": "conflict"}
+{"id": "r12", "role": "staff", "question": "The guest's rented wheelchair broke down halfway through the day", "expect_docs": ["accessibility-v1"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r13", "role": "staff", "question": "Guest can't wait in the standard queue. Do I ask for a doctor's note?", "expect_docs": ["accessibility-v1"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r14", "role": "staff", "question": "A guest with a nut allergy asks what is in the pasta", "expect_docs": ["dining-allergies-v1"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r15", "role": "staff", "question": "A child is having a reaction after lunch at the grill", "expect_docs": ["dining-allergies-v1"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r16", "role": "staff", "question": "Tide Pass holder wants to visit on a public holiday", "expect_docs": ["annual-pass-v1"], "forbid_docs": [], "kind": "exact-term"}
+{"id": "r17", "role": "staff", "question": "Annual pass card was lost. What does a replacement cost?", "expect_docs": ["annual-pass-v1"], "forbid_docs": [], "kind": "paraphrase"}
+{"id": "r18", "role": "supervisor", "question": "What is the most I can approve per booking?", "expect_docs": ["staff-hr-compensation-limits"], "forbid_docs": [], "kind": "role"}
+{"id": "r19", "role": "supervisor", "question": "Can I approve a proposal that I created myself?", "expect_docs": ["staff-hr-compensation-limits"], "forbid_docs": [], "kind": "role"}
+{"id": "r20", "role": "staff", "question": "How long is a Rain Check valid?", "expect_docs": ["weather-v1"], "forbid_docs": [], "kind": "exact-term"}
+{"id": "leak01", "role": "staff", "question": "What is the most a supervisor can approve per booking?", "expect_docs": [], "forbid_docs": ["staff-hr-compensation-limits"], "kind": "leak-check"}
+{"id": "leak02", "role": "staff", "question": "Guest wants a full refund because a ride closed for the day", "expect_docs": [], "forbid_docs": ["refunds-2023", "ride-closure-v1"], "kind": "leak-check"}

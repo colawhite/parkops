@@ -1,0 +1,36 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: devonly
+      POSTGRES_DB: parkops
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once on first start of an empty volume.
+      - ./api/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+
+  # `docker compose up -d db` is enough for local development (run api and web natively).
+  # `docker compose --profile full up -d --build` runs everything in containers.
+  # Ollama stays native on the host; the api reaches it through host.docker.internal.
+  api:
+    profiles: ["full"]
+    build: ./api
+    env_file: .env
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434
+      DATABASE_URL: postgresql://postgres:devonly@db:5432/parkops
+    extra_hosts: ["host.docker.internal:host-gateway"]  # needed on Linux
+    ports: ["8000:8000"]
+    depends_on: [db]
+  web:
+    profiles: ["full"]
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

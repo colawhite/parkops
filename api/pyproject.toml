@@ -1,0 +1,22 @@
+[project]
+name = "parkops-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "app.auth.require_role"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "db: needs a running Postgres (docker compose up -d)",
+  "llm: calls the Claude API (needs credentials) and Ollama for embeddings",
+]

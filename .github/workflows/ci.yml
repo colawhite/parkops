@@ -1,0 +1,47 @@
+name: ci
+on: [pull_request, push]
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: api } }
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_PASSWORD: devonly, POSTGRES_DB: parkops }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:devonly@localhost:5432/parkops
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: ruff check . && ruff format --check .
+      # Unit and database tests. Embeddings and the model are faked; nothing calls Claude or Ollama.
+      - run: pytest -q -m "not llm"
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      # Evals run locally (they need Ollama and the Claude API); CI only checks the committed
+      # report: no safety failures, no pass-rate drop, and golden.jsonl unchanged since the run.
+      - run: python evals/run.py --check-report evals/reports/latest.json
+        if: hashFiles('evals/reports/latest.json') != ''
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
