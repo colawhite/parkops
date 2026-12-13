@@ -42,4 +42,12 @@ Rough guide: agreement under 80% or kappa under 0.6 means the rubric needs work 
 judge's pass rate means much. Read the disagreements and tighten the wording above.
 `generate` refuses to overwrite existing labels unless you pass `--force`.
 
-TODO: label the 30 answers and record the agreement here.
+## Judge agreement (2026-12-13, rubric v2, 30 hand labels)
+| Criterion | Agreement | Cohen's kappa | Disagreements (answer #) |
+| --- | --- | --- | --- |
+| Faithful | 87% | 0.44 | 12, 21, 26, 28 |
+| Helpful | 90% | -0.05 | 9, 22, 27 |
+
+Caveat: 30 answers is a small set and almost every answer passes helpfulness, so kappa is
+unstable and the helpful agreement is mostly chance. Both kappas are under 0.6: read the
+disagreements and tighten the rubric before trusting the judge's pass rate.
