@@ -172,6 +172,17 @@ def write_trace(
         )
 
 
+def trace_token_totals(request_id: str) -> tuple[int, int]:
+    """(input_tokens, output_tokens) summed over every trace row of one request."""
+    with connection() as conn:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(input_tokens), 0) AS i, COALESCE(SUM(output_tokens), 0) AS o"
+            " FROM traces WHERE request_id = %s",
+            (request_id,),
+        ).fetchone()
+    return int(row["i"]), int(row["o"])
+
+
 def write_audit(actor: str, action: str, target: str | None, detail: dict | None = None) -> None:
     """Append one row to audit_log. Never update or delete rows here."""
     with connection() as conn:

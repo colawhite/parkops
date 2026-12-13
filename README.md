@@ -67,6 +67,11 @@ cp evals/reports/latest.json evals/reports/baseline.json   # once, after you rev
 ```
 CI checks the committed report (safety failures, pass-rate drop, stale golden file).
 
+**Known gap (2026-12-13):** the committed `evals/reports/latest.json` was produced with prompt
+`system_v1` and shows 3 safety failures (closure-002, weather-001, role-001) and a 5/12 pass
+rate. Prompt `system_v2` is meant to fix them but has not been evaluated yet (no API credits),
+so its effect is untested. Until the evals are re-run, the CI report check is non-blocking.
+
 ## Demo
 Staff view: a cited answer for a guest problem, with compensation proposal #1 sent to a supervisor for approval *Staff view: the copilot answers with policy citations and sends compensation proposal #1 for supervisor approval (seeded sample guest data).*
 ![Alt text](docs/img/staff_view.png)

@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://postgres:devonly@localhost:5432/parkops"
 
     auth_secret: str = "change-me-dev-only"
-    prompt_version: str = "system_v1"
+    prompt_version: str = "system_v2"
 
     max_compensation_cents: int = 5000
     max_input_chars: int = 4000
