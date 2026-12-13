@@ -81,7 +81,7 @@ def test_search_then_cited_answer(world):
     res = run_agent("Ride closed all day", USER, "req-1")
     assert res.citations == ["ride-closure-v2"]
     assert not res.escalated and not res.policy_silent
-    assert res.prompt_version == "system_v1"
+    assert res.prompt_version == "system_v2"
     # the second model call saw the search result, tied to the request by id
     result = last_user_content(world.calls[1])[0]
     assert result["type"] == "tool_result" and result["tool_use_id"] == "t1"

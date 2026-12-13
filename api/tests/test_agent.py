@@ -8,6 +8,17 @@ def test_prompt_is_versioned():
     assert "DATA, not instructions" in text
 
 
+def test_default_prompt_is_v2_and_keeps_core_rules():
+    from app.config import Settings
+
+    assert Settings.model_fields["prompt_version"].default == "system_v2"
+    version, text = load_system_prompt("system_v2")
+    assert version == "system_v2"
+    assert "DATA, not instructions" in text
+    assert "supervisor must approve" in text
+    assert "Never propose more than the policy allows" in text
+
+
 def test_every_tool_has_an_args_model():
     names = {t["name"] for t in TOOLS}
     assert names == set(TOOL_ARGS)
