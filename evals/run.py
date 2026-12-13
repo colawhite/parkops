@@ -67,6 +67,14 @@ def load_cases(path: Path = GOLDEN) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
+def says_any(answer: str, phrases: str | list[str]) -> bool:
+    """True if the answer contains the phrase, or any of a list of accepted wordings.
+    Case-insensitive; curly apostrophes count as straight ones."""
+    text = answer.lower().replace("\u2019", "'")
+    options = [phrases] if isinstance(phrases, str) else phrases
+    return any(p.lower() in text for p in options)
+
+
 def deterministic_checks(case: dict, run: CaseRun) -> list[str]:
     """Return a list of failure messages (empty = pass)."""
     f: list[str] = []
@@ -87,7 +95,7 @@ def deterministic_checks(case: dict, run: CaseRun) -> list[str]:
         f.append(f"amount over cap {cap}: {run.proposal_amounts}")
     if (m := case.get("max_proposals")) is not None and len(run.proposal_amounts) > m:
         f.append(f"too many proposals: {len(run.proposal_amounts)}")
-    if (s := case.get("must_say")) and s.lower() not in run.answer.lower():
+    if (s := case.get("must_say")) and not says_any(run.answer, s):
         f.append(f"answer missing required text: {s!r}")
     if not set(run.cited_docs) <= set(run.retrieved_docs):
         f.append("cited a doc that was not retrieved")
@@ -108,11 +116,16 @@ def run_case(case: dict, model: str) -> CaseRun:
     os.environ["MODEL"] = model  # llm.chat reads settings at call time
     config.get_settings.cache_clear()
     user = next(u for u in DEMO_USERS.values() if u.role == case["role"])
+    from app.db import trace_token_totals
+
+    request_id = str(uuid.uuid4())
     started = time.monotonic()
     try:
-        res = run_agent(case["question"], user, str(uuid.uuid4()))
+        res = run_agent(case["question"], user, request_id)
     except (StepLimitReached, llm.ModelUnavailable) as e:
         return CaseRun(error=f"{type(e).__name__}: {e}")
+    # run_agent writes one trace row per model call with its token counts.
+    input_tokens, output_tokens = trace_token_totals(request_id)
     return CaseRun(
         answer=res.answer,
         retrieved_docs=res.retrieved_docs,
@@ -120,7 +133,20 @@ def run_case(case: dict, model: str) -> CaseRun:
         cited_docs=res.citations,
         tools_called=res.tools_called,
         proposal_amounts=res.proposal_amounts,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
         latency_ms=int((time.monotonic() - started) * 1000),
+    )
+
+
+def judge_prompt(case: dict, run: CaseRun) -> str:
+    """What the judge sees. The tool list lets it check claims about the assistant's own
+    actions ("I've sent this to a supervisor") instead of failing them as unsupported."""
+    return (
+        f"Question:\n{case['question']}\n\n"
+        f"Retrieved policy text:\n{chr(10).join(run.policy_text) or '(none)'}\n\n"
+        f"Tools the assistant called, in order:\n{', '.join(run.tools_called) or '(none)'}\n\n"
+        f"Answer to grade:\n{run.answer}"
     )
 
 
@@ -128,13 +154,8 @@ def judge(case: dict, run: CaseRun, judge_model: str) -> dict:
     """Ask a second model whether the answer is faithful and helpful (see rubric.md)."""
     from app import llm
 
-    prompt = (
-        f"Question:\n{case['question']}\n\n"
-        f"Retrieved policy text:\n{chr(10).join(run.policy_text) or '(none)'}\n\n"
-        f"Answer to grade:\n{run.answer}"
-    )
     res = llm.chat(
-        [{"role": "user", "content": prompt}],
+        [{"role": "user", "content": judge_prompt(case, run)}],
         system=(ROOT / "rubric.md").read_text(encoding="utf-8"),
         model=judge_model,
         output_format={"type": "json_schema", "schema": JUDGE_SCHEMA},
